@@ -1,0 +1,585 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOKYO 2D</title>
+
+<style>
+:root{
+--bg:#0c1421;
+--card:#172437;
+--inner:#101c2b;
+--text:#f5f6f8;
+--muted:#9aa9bb;
+--gold:#d6b15d;
+--border:#29394e;
+}
+body.white{
+--bg:#f1f3f6;
+--card:#fff;
+--inner:#f3f5f8;
+--text:#182333;
+--muted:#718096;
+--gold:#a77b20;
+--border:#e0e5eb;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+}
+header{
+height:65px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 17px;
+background:var(--card);
+border-bottom:1px solid var(--border);
+position:sticky;
+top:0;
+z-index:5;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold}
+.logo{width:40px;height:40px;object-fit:contain;border-radius:50%}
+.brand-name{font-size:17px}
+.menu-btn{
+border:0;background:var(--inner);color:var(--text);
+border-radius:9px;padding:9px 12px;font-size:22px;
+}
+main{max-width:520px;margin:auto;padding:17px}
+.page{display:none}
+.page.active{display:block}
+.card{
+background:var(--card);border:1px solid var(--border);
+border-radius:15px;padding:17px;margin-bottom:15px;
+}
+.section-title{
+font-size:13px;font-weight:bold;letter-spacing:1px;
+color:var(--gold);margin:5px 0 13px;
+}
+.result-head{display:flex;justify-content:space-between;align-items:center}
+.live{
+background:#153e31;color:#55df9c;padding:5px 10px;
+border-radius:20px;font-size:10px;font-weight:bold;
+}
+.result-number{
+text-align:center;font-size:62px;font-weight:bold;
+color:var(--gold);padding:16px 0 12px;
+transition:opacity .12s;
+}
+.result-number.blink-hidden{opacity:0}
+.date-time{
+display:flex;justify-content:center;align-items:center;
+gap:23px;color:var(--muted);font-size:12px;flex-wrap:wrap;
+}
+.date-time span{display:flex;align-items:center;gap:7px}
+.date-time svg{
+width:17px;height:17px;stroke:var(--gold);fill:none;
+stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.session{
+display:flex;align-items:center;justify-content:space-between;
+background:var(--inner);border:1px solid var(--border);
+border-radius:11px;padding:12px 13px;margin-top:9px;
+}
+.session-left{display:flex;align-items:center;gap:11px}
+.clock{color:var(--gold);font-size:19px}
+.session-time{font-size:14px;font-weight:bold}
+.session-caption{font-size:10px;color:var(--muted);margin-top:3px}
+.session-result{font-size:19px;font-weight:bold;color:var(--gold)}
+.history-card{margin-bottom:13px}
+.history-date{font-size:13px;font-weight:bold;margin-bottom:12px}
+.history-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.history-cell{
+background:var(--inner);border:1px solid var(--border);
+border-radius:9px;text-align:center;padding:10px 4px;
+}
+.history-cell small{display:block;color:var(--muted);font-size:10px}
+.history-cell strong{
+display:block;color:var(--gold);font-size:17px;margin-top:5px;
+}
+.history-empty{
+text-align:center;padding:30px 15px;
+color:var(--muted);font-size:13px;
+background:var(--card);border:1px solid var(--border);
+border-radius:13px;
+}
+.holiday-row{display:flex;align-items:center;gap:13px}
+.holiday-icon{font-size:25px;color:var(--gold)}
+.holiday-title{font-size:14px;font-weight:bold}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.download-btn,.telegram-btn{
+width:100%;padding:13px;border:0;border-radius:10px;
+font-weight:bold;font-size:13px;margin-top:14px;
+}
+.download-btn{background:var(--gold);color:#171717}
+.telegram-btn{background:#168bd0;color:white}
+.download-logo{
+width:110px;height:110px;object-fit:contain;
+display:block;margin:0 auto 15px;border-radius:50%;
+}
+.setting-row{
+display:flex;align-items:center;justify-content:space-between;
+padding:14px 0;border-bottom:1px solid var(--border);font-size:14px;
+}
+.theme-select{
+background:var(--inner);color:var(--text);
+border:1px solid var(--border);padding:8px;border-radius:8px;
+}
+.drawer-bg{
+display:none;position:fixed;inset:0;background:#0009;z-index:8;
+}
+.drawer-bg.show{display:block}
+.drawer{
+position:absolute;right:0;top:0;height:100%;width:270px;
+background:var(--card);padding:20px;
+}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close-btn{background:none;border:0;color:var(--text);font-size:24px}
+.nav-item{
+padding:15px 12px;border-radius:9px;margin:5px 0;
+font-size:14px;cursor:pointer;
+}
+.nav-item.active{background:var(--inner);color:var(--gold)}
+.loading{
+position:fixed;inset:0;background:#0c1421;z-index:20;
+display:flex;flex-direction:column;align-items:center;
+justify-content:center;transition:opacity .4s;
+}
+.loading-logo{width:100px;height:100px;object-fit:contain;margin-bottom:15px}
+.loading-name{font-size:22px;font-weight:bold;color:white}
+.loading-line{
+width:110px;height:3px;background:#29384b;
+margin-top:22px;overflow:hidden;
+}
+.loading-line:after{
+content:"";display:block;width:40%;height:100%;
+background:#d6b15d;animation:load 1s infinite;
+}
+@keyframes load{
+from{transform:translateX(-100%)}
+to{transform:translateX(280%)}
+}
+@media(max-width:360px){
+main{padding:12px}
+.brand-name{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="loading" id="loading">
+<img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj_lsLtzL341Lag33mpbvZY11t85trUqdWe-Xju-qPfBZuS45piDCCxgfI41n8g_rzaitdqxAWMMyo0_bDhrPoVYAuKWbxnSr9XAAMV3OaiwY5rKxshBbna4fm3LHhLDGRKUhqOTSX3VfkafTITklEo6LXDU1zeQ3QU9DlrurEkww9JVjW1Hv5s1AhnDYE/s1024/1000278821.png" class="loading-logo" alt="TOKYO 2D Logo">
+<div class="loading-name">𝐓𝐎𝐊𝐘𝐎 ⌁ 𝟐𝐃</div>
+<div class="loading-line"></div>
+</div>
+
+<header>
+<div class="brand">
+<img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj_lsLtzL341Lag33mpbvZY11t85trUqdWe-Xju-qPfBZuS45piDCCxgfI41n8g_rzaitdqxAWMMyo0_bDhrPoVYAuKWbxnSr9XAAMV3OaiwY5rKxshBbna4fm3LHhLDGRKUhqOTSX3VfkafTITklEo6LXDU1zeQ3QU9DlrurEkww9JVjW1Hv5s1AhnDYE/s1024/1000278821.png" class="logo" alt="TOKYO 2D Logo">
+<div class="brand-name">𝐓𝐎𝐊𝐘𝐎 ⌁ 𝟐𝐃</div>
+</div>
+<button class="menu-btn" onclick="openMenu()">☰</button>
+</header>
+
+<main>
+
+<section class="page active" id="home">
+<div class="card">
+<div class="result-head">
+<div class="section-title" style="margin:0">TODAY'S RESULT</div>
+<span class="live">● LIVE</span>
+</div>
+<div class="result-number" id="todayResult">--</div>
+<div class="date-time">
+<span>
+<svg viewBox="0 0 24 24">
+<rect x="3" y="5" width="18" height="16" rx="2"/>
+<path d="M16 3v4M8 3v4M3 10h18"/>
+</svg>
+<span id="todayDate">--</span>
+</span>
+<span>
+<svg viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="9"/>
+<path d="M12 7v5l3 2"/>
+</svg>
+<span id="todayTime">--</span>
+</span>
+</div>
+</div>
+
+<div class="section-title">RESULT SESSIONS</div>
+<div id="sessions"></div>
+</section>
+
+<section class="page" id="history">
+<div class="section-title">2D HISTORY</div>
+<div id="historyList">
+<div class="history-empty">Loading History...</div>
+</div>
+</section>
+
+<section class="page" id="holidays">
+<div class="section-title">HOLIDAYS</div>
+<div class="card">
+<div class="holiday-row">
+<div class="holiday-icon">▦</div>
+<div>
+<div class="holiday-title">CLOSED EVERY FRIDAY</div>
+<div class="muted">Weekly Holiday</div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="holiday-row">
+<div class="holiday-icon">▣</div>
+<div class="holiday-title">SPECIAL HOLIDAYS</div>
+</div>
+<div class="divider"></div>
+<div class="muted">Admin မှ ပေးပို့သော Holiday များ ဒီနေရာမှာ ပြသပါမယ်။</div>
+<p class="muted" style="text-align:center">No additional holidays</p>
+</div>
+</section>
+
+<section class="page" id="download">
+<div class="section-title">DOWNLOAD APP</div>
+<div class="card" style="text-align:center;padding:28px 18px">
+<img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj_lsLtzL341Lag33mpbvZY11t85trUqdWe-Xju-qPfBZuS45piDCCxgfI41n8g_rzaitdqxAWMMyo0_bDhrPoVYAuKWbxnSr9XAAMV3OaiwY5rKxshBbna4fm3LHhLDGRKUhqOTSX3VfkafTITklEo6LXDU1zeQ3QU9DlrurEkww9JVjW1Hv5s1AhnDYE/s1024/1000278821.png" class="download-logo" alt="TOKYO 2D Logo">
+<h3>TOKYO 2D APP</h3>
+<p class="muted">Download the latest version</p>
+<button class="download-btn" onclick="alert('App version မထွက်သေးပါ။')">
+↓ &nbsp; DOWNLOAD APK
+</button>
+</div>
+</section>
+
+<section class="page" id="about">
+<div class="section-title">ABOUT US</div>
+<div class="card">
+<h3>Welcome to TOKYO 2D</h3>
+<p class="muted">TOKYO 2D provides 2D results based on the Tokyo Stock Exchange market data.</p>
+<p class="muted">Our goal is to deliver result updates in a simple, clear and convenient way.</p>
+<div class="divider"></div>
+<div class="section-title">CONTACT US</div>
+<button class="telegram-btn" onclick="alert('Telegram link မထည့်ရသေးပါ။')">
+➤ &nbsp; CONTACT TELEGRAM
+</button>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="section-title">SETTINGS</div>
+<div class="card">
+<div class="setting-row">
+<span>Notifications</span>
+<input type="checkbox" checked>
+</div>
+<div class="setting-row">
+<span>App Theme</span>
+<select class="theme-select" onchange="changeTheme(this.value)">
+<option value="dark">Dark</option>
+<option value="white">White</option>
+</select>
+</div>
+<div class="setting-row" style="border:0">
+<span>App Version</span>
+<span class="muted">1.0.0</span>
+</div>
+</div>
+</section>
+
+</main>
+
+<div class="drawer-bg" id="drawer" onclick="closeMenu()">
+<div class="drawer" onclick="event.stopPropagation()">
+<div class="drawer-head">
+<strong style="color:var(--gold)">MENU</strong>
+<button class="close-btn" onclick="closeMenu()">×</button>
+</div>
+<div class="nav-item active" onclick="go('home',this)">⌂ &nbsp; Home</div>
+<div class="nav-item" onclick="go('history',this)">▤ &nbsp; 2D History</div>
+<div class="nav-item" onclick="go('holidays',this)">▦ &nbsp; Holidays</div>
+<div class="nav-item" onclick="go('download',this)">⇩ &nbsp; Download App</div>
+<div class="nav-item" onclick="go('about',this)">ⓘ &nbsp; About Us</div>
+<div class="nav-item" onclick="go('settings',this)">⚙ &nbsp; Settings</div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyDTOzhqh9fPj8081mfUYZZEbpijHU7JjOc",
+databaseURL: "https://tokyoadmin-1308e-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId: "tokyoadmin-1308e",
+storageBucket: "tokyoadmin-1308e.firebasestorage.app"
+};
+
+let db = null;
+let blinkTimer = null;
+let blinkTimeout = null;
+
+let currentKey = "off";
+let currentToday = "off";
+let currentTextpm = "--";
+
+const sessionTimes = [
+"1:00 PM","3:00 PM","5:00 PM",
+"7:00 PM","9:00 PM","11:00 PM"
+];
+
+const sessionFields = [
+"no1","no3","no5","no7","no9","no11"
+];
+
+const historyFields = [
+"numberone",
+"numberthree",
+"numberfive",
+"numberseven",
+"numbernine",
+"number11"
+];
+
+function renderSessions(){
+document.getElementById("sessions").innerHTML =
+sessionTimes.map((time,index)=>`
+<div class="session">
+<div class="session-left">
+<span class="clock">◷</span>
+<div>
+<div class="session-time">${time}</div>
+<div class="session-caption">RESULT</div>
+</div>
+</div>
+<div class="session-result" id="session-${sessionFields[index]}">--</div>
+</div>
+`).join("");
+}
+
+/* HISTORY LIST VIEW */
+function renderHistoryList(data){
+const list = document.getElementById("historyList");
+list.innerHTML = "";
+
+if(!data || Object.keys(data).length === 0){
+list.innerHTML = '<div class="history-empty">No History Available</div>';
+return;
+}
+
+const items = Object.entries(data).reverse();
+
+items.forEach(([id,item])=>{
+if(!item) return;
+
+const card = document.createElement("div");
+card.className = "card history-card";
+
+const date = document.createElement("div");
+date.className = "history-date";
+date.textContent =
+(item.datenumber || "--") + " · " + (item.datetext || "--");
+
+const grid = document.createElement("div");
+grid.className = "history-grid";
+
+sessionTimes.forEach((time,index)=>{
+const cell = document.createElement("div");
+cell.className = "history-cell";
+
+const label = document.createElement("small");
+label.textContent = time;
+
+const number = document.createElement("strong");
+number.textContent = item[historyFields[index]] ?? "--";
+
+cell.appendChild(label);
+cell.appendChild(number);
+grid.appendChild(cell);
+});
+
+card.appendChild(date);
+card.appendChild(grid);
+list.appendChild(card);
+});
+}
+
+/* DATE ALWAYS FROM WEBSITE */
+function updateDate(){
+const now = new Date();
+
+document.getElementById("todayDate").textContent =
+new Intl.DateTimeFormat("en-GB",{
+timeZone:"Asia/Yangon",
+day:"2-digit",
+month:"short",
+year:"numeric"
+}).format(now);
+}
+
+/* NORMAL YANGON TIME */
+function updateNormalTime(){
+const now = new Date();
+
+document.getElementById("todayTime").textContent =
+new Intl.DateTimeFormat("en-US",{
+timeZone:"Asia/Yangon",
+hour:"numeric",
+minute:"2-digit",
+hour12:true
+}).format(now).replace(" ","");
+}
+
+/* TIME DISPLAY CONTROL */
+function updateTimeDisplay(){
+if(currentToday === "on"){
+document.getElementById("todayTime").textContent =
+currentTextpm;
+}else{
+updateNormalTime();
+}
+}
+
+/* NUMBER BLINK: KEY ONLY */
+function setBlink(enabled){
+const el = document.getElementById("todayResult");
+
+clearInterval(blinkTimer);
+clearTimeout(blinkTimeout);
+
+el.classList.remove("blink-hidden");
+
+if(enabled){
+blinkTimer = setInterval(()=>{
+el.classList.add("blink-hidden");
+
+blinkTimeout = setTimeout(()=>{
+el.classList.remove("blink-hidden");
+},180);
+
+},3000);
+}
+}
+
+/* LIVE RESULT */
+function updateResult(data){
+if(!data) return;
+
+/* RESULT NUMBER */
+document.getElementById("todayResult").textContent =
+data.number ?? "--";
+
+/* KEY CONTROLS NUMBER BLINK ONLY */
+currentKey = String(data.key ?? "off").toLowerCase();
+setBlink(currentKey === "on");
+
+/* TODAY CONTROLS TIME ONLY */
+currentToday = String(data.today ?? "off").toLowerCase();
+currentTextpm = data.textpm ?? "--";
+
+updateTimeDisplay();
+
+/* SESSION RESULTS */
+sessionFields.forEach(field=>{
+const element = document.getElementById("session-" + field);
+if(element){
+element.textContent = data[field] ?? "--";
+}
+});
+}
+
+/* FIREBASE CONNECTION */
+function connectFirebase(){
+try{
+if(!firebase.apps.length){
+firebase.initializeApp(firebaseConfig);
+}
+
+db = firebase.database();
+
+/* TODAY RESULT */
+db.ref("live/result").on("value",snapshot=>{
+const data = snapshot.val();
+
+if(data){
+updateResult(data);
+}
+},error=>{
+console.error("Live Result Error:",error);
+});
+
+/* HISTORY LIST */
+db.ref("history").on("value",snapshot=>{
+renderHistoryList(snapshot.val());
+},error=>{
+console.error("History Read Error:",error);
+document.getElementById("historyList").innerHTML =
+'<div class="history-empty">Unable to load History</div>';
+});
+
+}catch(error){
+console.error("Firebase Setup Error:",error);
+}
+}
+
+function openMenu(){
+document.getElementById("drawer").classList.add("show");
+}
+
+function closeMenu(){
+document.getElementById("drawer").classList.remove("show");
+}
+
+function go(page,el){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+
+document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+el.classList.add("active");
+
+closeMenu();
+window.scrollTo(0,0);
+}
+
+function changeTheme(value){
+document.body.classList.toggle("white",value==="white");
+}
+
+/* START */
+renderSessions();
+updateDate();
+updateNormalTime();
+
+/* DATE AND NORMAL TIME REFRESH */
+setInterval(updateDate,60000);
+
+setInterval(()=>{
+if(currentToday !== "on"){
+updateNormalTime();
+}
+},1000);
+
+/* FIREBASE */
+connectFirebase();
+
+/* LOADING SCREEN */
+window.addEventListener("load",()=>{
+setTimeout(()=>{
+const loading = document.getElementById("loading");
+loading.style.opacity = "0";
+setTimeout(()=>loading.style.display="none",450);
+},1200);
+});
+</script>
+
+</body>
+</html>
